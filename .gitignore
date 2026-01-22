@@ -1,0 +1,38 @@
+# Binaries
+bin/
+
+# Logs
+*.log
+
+# Test coverage
+coverage.out
+coverage.html
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+
+# Database backups
+backup/
+
+# Air (development tool) temporary files
+tmp/
+.air.toml
+
+# Go modules download cache
+go/pkg/mod/
