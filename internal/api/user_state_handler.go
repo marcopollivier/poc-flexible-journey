@@ -5,7 +5,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/marcopollivier/poc-journey/internal/journey"
-	"github.com/marcopollivier/poc-journey/internal/models"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
