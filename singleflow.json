@@ -1,0 +1,33 @@
+{
+  "journey": {
+    "name": "simple_flow",
+    "steps": {
+      "END": {
+        "type": "end",
+        "title": "Concluído",
+        "description": "Jornada finalizada!"
+      },
+      "START": {
+        "next": "STEP1",
+        "type": "entry",
+        "title": "Bem-vindo",
+        "description": "Inicie sua jornada"
+      },
+      "STEP1": {
+        "next": "STEP2",
+        "type": "form",
+        "title": "Dados Pessoais",
+        "previous": "START",
+        "description": "Informe seus dados"
+      },
+      "STEP2": {
+        "next": "END",
+        "type": "form",
+        "title": "Contato",
+        "previous": "STEP1",
+        "description": "Dados de contato"
+      }
+    },
+    "version": "1.0.0"
+  }
+}
