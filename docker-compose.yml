@@ -1,60 +1,65 @@
-version: "3.8"
+version: '3.8'
 
 services:
-  mongodb:
-    image: mongo:6.0
-    container_name: acquisition-journey-mongo
-    restart: always
-    ports:
-      - "27017:27017"
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: postgres-journey
+    restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password123
-      MONGO_INITDB_DATABASE: acquisition_journey
+      POSTGRES_DB: journey_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
     volumes:
-      - mongodb_data:/data/db
-      - ./scripts/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
-    networks:
-      - acquisition-journey
+      - postgres_data:/var/lib/postgresql/data
+      - ./journey-bff/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d journey_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  mongo-express:
-    image: mongo-express:latest
-    container_name: acquisition-journey-mongo-express
-    restart: always
+  # Journey BFF (Backend for Frontend)
+  journey-bff:
+    build:
+      context: ./journey-bff
+      dockerfile: Dockerfile
+    container_name: journey-bff-app
+    restart: unless-stopped
     ports:
-      - "8081:8081"
+      - "8080:8080"
     environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
-      ME_CONFIG_MONGODB_ADMINPASSWORD: password123
-      ME_CONFIG_MONGODB_SERVER: mongodb
-      ME_CONFIG_BASICAUTH_USERNAME: admin
-      ME_CONFIG_BASICAUTH_PASSWORD: pass
+      DATABASE_URL: postgres://postgres:password@postgres:5432/journey_db?sslmode=disable
+      PORT: 8080
+      LOG_LEVEL: info
     depends_on:
-      - mongodb
+      postgres:
+        condition: service_healthy
     networks:
-      - acquisition-journey
+      - journey-network
 
-  # Uncomment to run the application in Docker
-  # app:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #   container_name: acquisition-journey-bff
-  #   restart: always
-  #   ports:
-  #     - "8080:8080"
-  #   environment:
-  #     DATABASE_URL: mongodb://admin:password123@mongodb:27017/acquisition_journey?authSource=admin
-  #     PORT: ":8080"
-  #     ENVIRONMENT: development
-  #   depends_on:
-  #     - mongodb
-  #   networks:
-  #     - acquisition-journey
+  # Frontend Web Application
+  journey-frontend:
+    build:
+      context: ./journey-frontend
+      dockerfile: Dockerfile
+    container_name: journey-frontend-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      BFF_URL: http://journey-bff:8080
+    depends_on:
+      - journey-bff
+    networks:
+      - journey-network
 
 volumes:
-  mongodb_data:
+  postgres_data:
 
 networks:
-  acquisition-journey:
+  journey-network:
     driver: bridge
