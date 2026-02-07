@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  journey-bff:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://postgres:password@host.containers.internal:5432/journey_db?sslmode=disable
+      PORT: 8080
+      LOG_LEVEL: info
+    volumes:
+      - .:/app
+    working_dir: /app
