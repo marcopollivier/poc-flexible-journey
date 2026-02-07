@@ -1,0 +1,132 @@
+meta {
+  name: Jornada com Condicionais - Loan Application
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/journey/start
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body {
+  {
+    "journey_name": "loan_application",
+    "journey_version": "1.0.0",
+    "user_id": "user123", 
+    "initial_context": {
+      "source": "bruno_conditional_test"
+    }
+  }
+}
+
+docs {
+  # Jornada com Condicionais - Loan Application
+  
+  **PRIMEIRO:** Crie a jornada com regras condicionais:
+  
+  ```sql
+  INSERT INTO journeys (id, name, version, config, is_active, created_at, updated_at)
+  VALUES (
+    gen_random_uuid(),
+    'loan_application',
+    '1.0.0',
+    '{
+      "journey": {
+        "name": "loan_application", 
+        "version": "1.0.0",
+        "steps": {
+          "START": {
+            "type": "entry",
+            "title": "💰 Solicitação de Empréstimo",
+            "description": "Vamos analisar seu perfil",
+            "next": "BASIC_INFO"
+          },
+          "BASIC_INFO": {
+            "type": "form",
+            "title": "📋 Informações Básicas",
+            "fields": ["name", "cpf", "income", "loan_amount"],
+            "next_rules": [
+              {
+                "condition": "income >= 10000",
+                "next": "PREMIUM_ANALYSIS"
+              },
+              {
+                "condition": "income >= 5000",
+                "next": "STANDARD_ANALYSIS"
+              },
+              {
+                "condition": "income >= 2000",
+                "next": "BASIC_ANALYSIS"
+              },
+              {
+                "condition": "income < 2000",
+                "next": "REJECTED"
+              }
+            ]
+          },
+          "PREMIUM_ANALYSIS": {
+            "type": "processing",
+            "title": "⭐ Análise Premium",
+            "description": "Processando sua solicitação prioritária...",
+            "next": "PREMIUM_OFFER"
+          },
+          "STANDARD_ANALYSIS": {
+            "type": "processing",
+            "title": "📊 Análise Padrão", 
+            "description": "Avaliando sua solicitação...",
+            "next": "STANDARD_OFFER"
+          },
+          "BASIC_ANALYSIS": {
+            "type": "processing",
+            "title": "🔍 Análise Básica",
+            "description": "Verificando viabilidade...",
+            "next": "BASIC_OFFER"
+          },
+          "PREMIUM_OFFER": {
+            "type": "confirmation",
+            "title": "🎉 Oferta Premium",
+            "description": "Taxa especial de 1.5% ao mês!",
+            "next": "END"
+          },
+          "STANDARD_OFFER": {
+            "type": "confirmation",
+            "title": "✅ Oferta Padrão", 
+            "description": "Taxa de 2.5% ao mês",
+            "next": "END"
+          },
+          "BASIC_OFFER": {
+            "type": "confirmation",
+            "title": "💡 Oferta Básica",
+            "description": "Taxa de 3.5% ao mês",
+            "next": "END"
+          },
+          "REJECTED": {
+            "type": "error",
+            "title": "❌ Solicitação Negada",
+            "description": "Infelizmente não podemos aprovar no momento"
+          },
+          "END": {
+            "type": "success", 
+            "title": "✨ Empréstimo Aprovado!",
+            "description": "Contrato será enviado por email"
+          }
+        }
+      }
+    }'::jsonb,
+    true,
+    NOW(),
+    NOW()
+  );
+  ```
+  
+  **TESTE:** Use diferentes valores de `income` no payload do próximo step para ver os caminhos diferentes:
+  
+  - `income: 15000` → PREMIUM_ANALYSIS → PREMIUM_OFFER
+  - `income: 7000` → STANDARD_ANALYSIS → STANDARD_OFFER  
+  - `income: 3000` → BASIC_ANALYSIS → BASIC_OFFER
+  - `income: 1500` → REJECTED
+}

@@ -1,0 +1,82 @@
+meta {
+  name: Modificar Simple Flow - Adicionar Step
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/journey/start
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body {
+  {
+    "journey_name": "simple_flow",
+    "journey_version": "1.0.0", 
+    "user_id": "user123",
+    "initial_context": {
+      "source": "bruno_modified_test"
+    }
+  }
+}
+
+docs {
+  # Modificar Simple Flow - Adicionar Step
+  
+  **PRIMEIRO:** Execute este SQL para adicionar um novo step no meio da jornada:
+  
+  ```sql
+  UPDATE journeys 
+  SET 
+    config = '{
+      "journey": {
+        "name": "simple_flow",
+        "version": "1.0.0",
+        "steps": {
+          "START": {
+            "type": "entry",
+            "title": "🚀 Início",
+            "description": "Bem-vindo ao fluxo simples modificado!",
+            "next": "STEP1"
+          },
+          "STEP1": {
+            "type": "form",
+            "title": "📝 Dados Pessoais",
+            "description": "Informações básicas",
+            "fields": ["name", "email"],
+            "next": "NEW_STEP_COMPANY"
+          },
+          "NEW_STEP_COMPANY": {
+            "type": "form",
+            "title": "🏢 Informações Profissionais",
+            "description": "Dados da sua empresa",
+            "fields": ["company", "position", "work_experience"],
+            "next": "STEP2"
+          },
+          "STEP2": {
+            "type": "form", 
+            "title": "📧 Contato",
+            "description": "Como podemos falar com você?",
+            "fields": ["phone", "preferred_contact", "best_time"],
+            "next": "END"
+          },
+          "END": {
+            "type": "success",
+            "title": "✨ Concluído!",
+            "description": "Informações salvas com sucesso!"
+          }
+        }
+      }
+    }'::jsonb,
+    updated_at = NOW()
+  WHERE name = 'simple_flow' AND version = '1.0.0';
+  ```
+  
+  **DEPOIS:** Teste a jornada modificada com esta requisição.
+  
+  **Agora o fluxo será:**
+  START → STEP1 → **NEW_STEP_COMPANY** → STEP2 → END
+}

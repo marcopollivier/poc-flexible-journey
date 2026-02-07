@@ -1,0 +1,34 @@
+meta {
+  name: Obter Estado da Jornada
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/journey/{{sessionId}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Has navigation info", function() {
+    expect(res.getBody().navigation).to.be.an('object');
+  });
+}
+
+docs {
+  # Obter Estado da Jornada
+  
+  Recupera o estado atual de uma jornada ativa.
+  
+  ## Resposta:
+  - `navigation`: Estado atual da navegação
+  - `context`: Contexto acumulado
+  - `actions`: Ações disponíveis no step atual
+}

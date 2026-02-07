@@ -1,0 +1,22 @@
+meta {
+  name: modelo
+  type: http
+  seq: 9
+}
+
+post {
+  url: localhost:9999/modelo
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "nome": "Marco" 
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

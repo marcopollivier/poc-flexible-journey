@@ -1,0 +1,53 @@
+meta {
+  name: Processar Próximo Step
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/journey/next
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body {
+  {
+    "journey_id": "{{journeyId}}",
+    "session_id": "{{sessionId}}",
+    "navigation": {
+      "from": "START",
+      "action": "submit"
+    },
+    "payload": {
+      "name": "João Silva",
+      "email": "joao@example.com",
+      "phone": "(11) 99999-9999"
+    }
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  # Processar Próximo Step
+  
+  Processa o próximo step da jornada com dados do payload.
+  
+  ## Parâmetros:
+  - `journey_id`: ID da jornada (capturado do start)
+  - `session_id`: ID da sessão (capturado do start)  
+  - `navigation.from`: Step atual
+  - `navigation.action`: Ação (submit, back, cancel)
+  - `payload`: Dados do formulário
+  
+  ## Ações disponíveis:
+  - `submit`: Continuar para próximo step
+  - `back`: Voltar ao step anterior
+  - `cancel`: Cancelar jornada
+}

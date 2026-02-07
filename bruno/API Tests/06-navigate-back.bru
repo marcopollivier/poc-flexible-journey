@@ -1,0 +1,30 @@
+meta {
+  name: Navegar Para Trás
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/journey/{{sessionId}}/back
+}
+
+headers {
+  Content-Type: application/json
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  # Navegar Para Trás
+  
+  Volta ao step anterior da jornada.
+  
+  ## Comportamento:
+  - Reverte ao step anterior
+  - Mantém contexto acumulado
+  - Permite re-navegação
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/health
+}
+
+headers {
+  Content-Type: application/json
+}
+
+docs {
+  # Health Check
+  
+  Verifica se a API está funcionando.
+  
+  ## Resposta esperada:
+  ```json
+  {
+    "status": "ok",
+    "timestamp": "2026-02-04T16:30:56Z"
+  }
+  ```
+}

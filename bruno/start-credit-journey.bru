@@ -1,0 +1,26 @@
+meta {
+  name: Start Credit Journey
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/v1/journey/start
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body {
+  {
+    "journey_name": "credit_acquisition",
+    "journey_version": "1.0.0",
+    "user_id": "user123",
+    "initial_context": {
+      "source": "bruno_test",
+      "timestamp": "2026-02-04T16:00:00Z",
+      "user_agent": "Bruno"
+    }
+  }
+}
