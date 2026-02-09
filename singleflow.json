@@ -17,14 +17,12 @@
         "next": "STEP2",
         "type": "form",
         "title": "Dados Pessoais",
-        "previous": "START",
         "description": "Informe seus dados"
       },
       "STEP2": {
         "next": "END",
         "type": "form",
         "title": "Contato",
-        "previous": "STEP1",
         "description": "Dados de contato"
       }
     },

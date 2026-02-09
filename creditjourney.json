@@ -17,21 +17,18 @@
         "next": "CREDIT_APPROVAL",
         "type": "processing",
         "title": "Análise de Crédito",
-        "previous": "DOCUMENT_VALIDATION",
         "description": "Analisando seu histórico..."
       },
       "CREDIT_APPROVAL": {
         "next": "END",
         "type": "approval",
         "title": "Resultado da Análise",
-        "previous": "CREDIT_ANALYSIS",
         "description": "Resultado da análise de crédito"
       },
       "DOCUMENT_VALIDATION": {
         "next": "CREDIT_ANALYSIS",
         "type": "form",
         "title": "Validação de Documento",
-        "previous": "START",
         "description": "Informe seus documentos"
       }
     },

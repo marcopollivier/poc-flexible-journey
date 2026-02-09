@@ -131,37 +131,3 @@ func (e *Engine) GetJourneyState(sessionID string) (*JourneyResponse, error) {
 
 	return e.buildJourneyResponse(&session, &session.Journey)
 }
-
-// NavigateBack navigates to previous step
-func (e *Engine) NavigateBack(sessionID string) (*JourneyResponse, error) {
-	// Get session
-	var session models.UserJourneySession
-	if err := e.db.Preload("Journey").Where("session_id = ?", sessionID).First(&session).Error; err != nil {
-		return nil, fmt.Errorf("session not found: %w", err)
-	}
-
-	// Get last navigation history to find previous step
-	var lastHistory models.JourneyNavigationHistory
-	if err := e.db.Where("session_id = ? AND to_step = ?", session.ID, session.CurrentStep).Order("timestamp DESC").First(&lastHistory).Error; err != nil {
-		return nil, fmt.Errorf("cannot navigate back: %w", err)
-	}
-
-	// Update session to previous step
-	session.CurrentStep = lastHistory.FromStep
-	session.UpdatedAt = time.Now()
-
-	if err := e.db.Save(&session).Error; err != nil {
-		return nil, fmt.Errorf("failed to update session: %w", err)
-	}
-
-	// Record navigation history
-	history := models.JourneyNavigationHistory{
-		SessionID: session.ID,
-		FromStep:  lastHistory.ToStep,
-		ToStep:    lastHistory.FromStep,
-		Action:    "back",
-	}
-	e.db.Create(&history)
-
-	return e.buildJourneyResponse(&session, &session.Journey)
-}

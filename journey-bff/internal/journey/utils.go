@@ -199,33 +199,20 @@ func (e *Engine) buildJourneyResponse(session *models.UserJourneySession, journe
 		}
 	}
 
-	// Get previous step from history
-	var previousStep string
-	var lastHistory models.JourneyNavigationHistory
-	if err := e.db.Where("session_id = ? AND to_step = ?", session.ID, session.CurrentStep).Order("timestamp DESC").First(&lastHistory).Error; err == nil {
-		previousStep = lastHistory.FromStep
-	}
-
 	// Calculate progress (basic implementation)
 	totalSteps := len(steps)
 	currentStepNumber := e.getStepNumber(session.CurrentStep, steps)
 
 	// Determine available actions
-	actions := []string{"submit"}
-	if previousStep != "" && previousStep != "START" {
-		actions = append(actions, "back")
-	}
-	actions = append(actions, "cancel")
+	actions := []string{"submit", "cancel"}
 
 	return &JourneyResponse{
 		JourneyID: fmt.Sprintf("%s_v%s", journey.Name, journey.Version),
 		SessionID: session.SessionID,
 		Context:   session.Context,
 		Navigation: NavigationResponse{
-			Current:   session.CurrentStep,
-			Next:      nextStep,
-			Previous:  previousStep,
-			AllowBack: previousStep != "" && previousStep != "START",
+			Current: session.CurrentStep,
+			Next:    nextStep,
 			Progress: ProgressResponse{
 				Step:  currentStepNumber,
 				Total: totalSteps,

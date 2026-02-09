@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Journey Mobile Simulator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="mobile-container">
+      <!-- Header -->
+      <div class="mobile-header">
+        <h1 id="screen-title">Journey POC</h1>
+        <div class="progress-indicator">
+          <span id="progress-text">-/-</span>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="mobile-content">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+          <!-- Conteúdo será renderizado dinamicamente pelo ScreenManager -->
+        </div>
+          </div>
+
+          <button id="start-journey" class="btn-primary">
+            Iniciar Jornada
+          </button>
+        </div>
+
+        <!-- Dynamic Content Screen -->
+        <div id="journey-screen" class="screen">
+          <div id="journey-content">
+            <!-- Conteúdo dinâmico será inserido aqui -->
+          </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen">
+          <div class="loading">
+            <div class="spinner"></div>
+            <p>Processando...</p>
+          </div>
+        </div>
+
+        <!-- Error Screen -->
+        <div id="error-screen" class="screen">
+          <div class="error">
+            <h3>❌ Erro</h3>
+            <p id="error-message"></p>
+            <button id="retry-btn" class="btn-secondary">
+              Tentar Novamente
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer with Debug Info -->
+      <div class="mobile-footer">
+        <details>
+          <summary>🔧 Debug Info</summary>
+          <div id="debug-info">
+            <div>
+              <strong>Session ID:</strong> <span id="debug-session">-</span>
+            </div>
+            <div>
+              <strong>Current Step:</strong> <span id="debug-step">-</span>
+            </div>
+            <div>
+              <strong>Journey ID:</strong> <span id="debug-journey">-</span>
+            </div>
+            <pre id="debug-context">{}</pre>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <script src="journey-engine.js?v=20260204c"></script>
+    <script src="app.js?v=20260204c"></script>
+  </body>
+</html>

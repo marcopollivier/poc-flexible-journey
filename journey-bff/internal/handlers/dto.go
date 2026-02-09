@@ -34,11 +34,9 @@ type JourneyResponse struct {
 
 // NavigationResponse represents navigation state
 type NavigationResponse struct {
-	Current   string           `json:"current"`
-	Next      string           `json:"next,omitempty"`
-	Previous  string           `json:"previous,omitempty"`
-	AllowBack bool             `json:"allow_back"`
-	Progress  ProgressResponse `json:"progress"`
+	Current  string           `json:"current"`
+	Next     string           `json:"next,omitempty"`
+	Progress ProgressResponse `json:"progress"`
 }
 
 // ProgressResponse represents progress information

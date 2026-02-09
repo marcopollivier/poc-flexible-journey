@@ -24,10 +24,8 @@ func convertJourneyResponse(jr *journey.JourneyResponse) *JourneyResponse {
 		SessionID: jr.SessionID,
 		Context:   jr.Context,
 		Navigation: NavigationResponse{
-			Current:   jr.Navigation.Current,
-			Next:      jr.Navigation.Next,
-			Previous:  jr.Navigation.Previous,
-			AllowBack: jr.Navigation.AllowBack,
+			Current: jr.Navigation.Current,
+			Next:    jr.Navigation.Next,
 			Progress: ProgressResponse{
 				Step:  jr.Navigation.Progress.Step,
 				Total: jr.Navigation.Progress.Total,
@@ -98,29 +96,6 @@ func (h *JourneyHandler) GetJourneyState(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusNotFound, ErrorResponse{
 			Error:   "session_not_found",
-			Message: err.Error(),
-		})
-		return
-	}
-
-	c.JSON(http.StatusOK, convertJourneyResponse(response))
-}
-
-// NavigateBack navigates back to previous step
-func (h *JourneyHandler) NavigateBack(c *gin.Context) {
-	sessionID := c.Param("sessionId")
-	if sessionID == "" {
-		c.JSON(http.StatusBadRequest, ErrorResponse{
-			Error:   "missing_session_id",
-			Message: "Session ID is required",
-		})
-		return
-	}
-
-	response, err := h.engine.NavigateBack(sessionID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, ErrorResponse{
-			Error:   "navigate_back_failed",
 			Message: err.Error(),
 		})
 		return

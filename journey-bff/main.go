@@ -60,7 +60,6 @@ func main() {
 		v1.POST("/journey/start", journeyHandler.StartJourney)
 		v1.POST("/journey/next", journeyHandler.ProcessStep)
 		v1.GET("/journey/:sessionId", journeyHandler.GetJourneyState)
-		v1.POST("/journey/:sessionId/back", journeyHandler.NavigateBack)
 	}
 
 	log.Printf("Server starting on port %s", cfg.Port)

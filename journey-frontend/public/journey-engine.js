@@ -116,18 +116,7 @@ class JourneyEngine {
     }
   }
 
-  // Navegar para trás
-  async navigateBack() {
-    try {
-      this.setLoading(true);
-
-      if (!this.currentSession) {
-        throw new Error("Nenhuma sessão ativa");
-      }
-
-      const response = await fetch(
-        `${this.baseUrl}/journey/${this.currentSession}/back`,
-        {
+  // Obter estado atual da jornada
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -142,11 +131,6 @@ class JourneyEngine {
 
       const data = await response.json();
       this.currentJourney = data;
-
-      return data;
-    } catch (error) {
-      console.error("Erro ao navegar para trás:", error);
-      throw error;
     } finally {
       this.setLoading(false);
     }

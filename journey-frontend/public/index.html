@@ -10,9 +10,6 @@
     <div class="mobile-container">
       <!-- Header -->
       <div class="mobile-header">
-        <button id="back-btn" class="btn-back" style="display: none">
-          ← Voltar
-        </button>
         <h1 id="screen-title">Journey POC</h1>
         <div class="progress-indicator">
           <span id="progress-text">-/-</span>
@@ -23,39 +20,10 @@
       <div class="mobile-content">
         <!-- Start Screen -->
         <div id="start-screen" class="screen active">
-          <div class="welcome">
-            <h2>🚀 Simulador de Jornada Mobile</h2>
-            <p>Teste o Journey BFF com diferentes fluxos</p>
-          </div>
-
-          <div class="form-group">
-            <label for="journey-select">Escolha uma Jornada:</label>
-            <select id="journey-select">
-              <option value="simple_flow">
-                Fluxo Simples (START → STEP1 → STEP2 → END)
-              </option>
-              <option value="credit_acquisition">
-                Aquisição de Crédito (Completo)
-              </option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="user-id">ID do Usuário:</label>
-            <input
-              type="text"
-              id="user-id"
-              value="user123"
-              placeholder="Digite seu ID"
-            />
-          </div>
-
-          <button id="start-journey" class="btn-primary">
-            Iniciar Jornada
-          </button>
+          <!-- Conteúdo será renderizado dinamicamente pelo ScreenManager -->
         </div>
 
-        <!-- Dynamic Content Screen -->
+        <!-- Journey Screen -->
         <div id="journey-screen" class="screen">
           <div id="journey-content">
             <!-- Conteúdo dinâmico será inserido aqui -->
@@ -102,7 +70,17 @@
       </div>
     </div>
 
-    <script src="journey-engine.js?v=20260204c"></script>
-    <script src="app.js?v=20260204c"></script>
+    <!-- Screen Scripts -->
+    <script src="screens/start-screen.js"></script>
+    <script src="screens/entry-screen.js"></script>
+    <script src="screens/form-screen.js"></script>
+    <script src="screens/processing-screen.js"></script>
+    <script src="screens/approval-screen.js"></script>
+    <script src="screens/end-screen.js"></script>
+    <script src="screens/screen-manager.js"></script>
+
+    <!-- Core Scripts -->
+    <script src="journey-engine.js"></script>
+    <script src="app.js"></script>
   </body>
 </html>
