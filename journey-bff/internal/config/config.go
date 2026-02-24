@@ -5,16 +5,18 @@ import (
 )
 
 type Config struct {
-	Port        string
-	DatabaseURL string
-	LogLevel    string
+	Port               string
+	DatabaseURL        string
+	LogLevel           string
+	BillingCalendarURL string
 }
 
 func Load() *Config {
 	return &Config{
-		Port:        getEnv("PORT", "8080"),
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://postgres:password@localhost:5432/journey_db?sslmode=disable"),
-		LogLevel:    getEnv("LOG_LEVEL", "info"),
+		Port:               getEnv("PORT", "8080"),
+		DatabaseURL:        getEnv("DATABASE_URL", "postgres://postgres:password@localhost:5432/journey_db?sslmode=disable"),
+		LogLevel:           getEnv("LOG_LEVEL", "info"),
+		BillingCalendarURL: getEnv("BILLING_CALENDAR_URL", "http://billing-calendar:8081"),
 	}
 }
 

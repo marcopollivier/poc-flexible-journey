@@ -36,8 +36,8 @@ rebuild:
 # Hard reset: destrói volumes, remove containers e imagens, reconstrói tudo do zero
 reset:
 	$(COMPOSE) down 2>/dev/null || true
-	$(PODMAN) stop postgres-journey journey-bff-app journey-frontend-app 2>/dev/null || true
-	$(PODMAN) rm postgres-journey journey-bff-app journey-frontend-app 2>/dev/null || true
+	$(PODMAN) stop postgres-journey journey-bff-app billing-calendar-app journey-frontend-app 2>/dev/null || true
+	$(PODMAN) rm postgres-journey journey-bff-app billing-calendar-app journey-frontend-app 2>/dev/null || true
 	$(PODMAN) volume rm acquisition-journey-bff_postgres_data 2>/dev/null || true
 	$(PODMAN) rmi $$($(PODMAN) images -q --filter "reference=*acquisition-journey-bff*") 2>/dev/null || true
 	$(COMPOSE) build --no-cache

@@ -9,6 +9,7 @@ import (
 	"github.com/marcopollivier/poc-journey/journey-bff/internal/database"
 	"github.com/marcopollivier/poc-journey/journey-bff/internal/handlers"
 	"github.com/marcopollivier/poc-journey/journey-bff/internal/journey"
+	"github.com/marcopollivier/poc-journey/journey-bff/internal/services"
 )
 
 func main() {
@@ -26,8 +27,12 @@ func main() {
 		log.Fatal("Failed to run migrations:", err)
 	}
 
+	// Initialize billing-calendar external service client
+	billingCalendar := services.NewBillingCalendarClient(cfg.BillingCalendarURL)
+	log.Printf("🗓️  billing-calendar client configured: %s", cfg.BillingCalendarURL)
+
 	// Initialize journey engine
-	engine := journey.NewEngine(db)
+	engine := journey.NewEngine(db, billingCalendar)
 
 	// Initialize handlers
 	journeyHandler := handlers.NewJourneyHandler(engine)

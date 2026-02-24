@@ -35,9 +35,26 @@ services:
       DATABASE_URL: postgres://postgres:password@postgres:5432/journey_db?sslmode=disable
       PORT: 8080
       LOG_LEVEL: info
+      BILLING_CALENDAR_URL: http://billing-calendar:8081
     depends_on:
       postgres:
         condition: service_healthy
+      billing-calendar:
+        condition: service_started
+    networks:
+      - journey-network
+
+  # Billing Calendar - external service that provides available due-date options
+  billing-calendar:
+    build:
+      context: ./billing-calendar
+      dockerfile: Dockerfile
+    container_name: billing-calendar-app
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      PORT: 8081
     networks:
       - journey-network
 

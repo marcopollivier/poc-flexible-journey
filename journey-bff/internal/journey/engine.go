@@ -10,12 +10,19 @@ import (
 	"gorm.io/gorm"
 )
 
-type Engine struct {
-	db *gorm.DB
+// BillingCalendarFetcher is implemented by the billing-calendar HTTP client.
+// Defined here so the engine stays decoupled from the concrete HTTP package.
+type BillingCalendarFetcher interface {
+	GetAvailableDates() ([]int, error)
 }
 
-func NewEngine(db *gorm.DB) *Engine {
-	return &Engine{db: db}
+type Engine struct {
+	db              *gorm.DB
+	billingCalendar BillingCalendarFetcher
+}
+
+func NewEngine(db *gorm.DB, billingCalendar BillingCalendarFetcher) *Engine {
+	return &Engine{db: db, billingCalendar: billingCalendar}
 }
 
 // StartJourney initializes a new journey session
@@ -137,6 +144,18 @@ func (e *Engine) ProcessStep(sessionID, fromStep, action string, payload map[str
 		return nil, fmt.Errorf("failed to determine next step: %w", err)
 	}
 	log.Printf("🎯 [ENGINE.ProcessStep] Transição: %s → %s", fromStep, nextStep)
+
+	// Enrich context when navigating into the DUE_DATE step
+	if nextStep == "DUE_DATE" && e.billingCalendar != nil {
+		log.Printf("🗓️  [ENGINE.ProcessStep] Buscando datas de vencimento no billing-calendar...")
+		dates, bcErr := e.billingCalendar.GetAvailableDates()
+		if bcErr != nil {
+			log.Printf("⚠️  [ENGINE.ProcessStep] billing-calendar indisponível, continuando sem datas: %v", bcErr)
+		} else {
+			session.Context["available_due_dates"] = dates
+			log.Printf("✅ [ENGINE.ProcessStep] Datas de vencimento adicionadas ao contexto: %v", dates)
+		}
+	}
 
 	// Update session
 	session.CurrentStep = nextStep
