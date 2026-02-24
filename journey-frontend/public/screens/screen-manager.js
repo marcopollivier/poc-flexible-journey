@@ -4,10 +4,12 @@ class ScreenManager {
   constructor() {
     this.screens = {
       start: new StartScreen(),
-      entry: new EntryScreen(),
-      form: new FormScreen(),
+      preOffer: new PreOfferScreen(),
+      offer: new OfferScreen(),
+      dueDate: new DueDateScreen(),
+      addressConfirmation: new AddressConfirmationScreen(),
+      pixKey: new PixKeyScreen(),
       processing: new ProcessingScreen(),
-      approval: new ApprovalScreen(),
       end: new EndScreen(),
     };
 
@@ -18,14 +20,16 @@ class ScreenManager {
   // Mapear tipo de step para tela
   getScreenTypeForStep(stepType) {
     const mapping = {
-      entry: "entry",
-      form: "form",
+      pre_offer: "preOffer",
+      offer: "offer",
+      due_date: "dueDate",
+      address_confirmation: "addressConfirmation",
+      pix_key: "pixKey",
       processing: "processing",
-      approval: "approval",
       end: "end",
     };
 
-    return mapping[stepType] || "form"; // default para form
+    return mapping[stepType] || "offer"; // default para offer
   }
 
   // Renderizar tela baseada no step
@@ -51,8 +55,12 @@ class ScreenManager {
     if (container) {
       container.innerHTML = screen.render(stepConfig, context, stepName);
 
-      // Setup event listeners
-      screen.setupEventListeners(callbacks);
+      // Setup event listeners (suporta ambos os métodos)
+      if (screen.setup) {
+        screen.setup(callbacks);
+      } else if (screen.setupEventListeners) {
+        screen.setupEventListeners(callbacks);
+      }
     }
 
     return screen;
@@ -65,7 +73,11 @@ class ScreenManager {
 
     if (container) {
       container.innerHTML = screen.render();
-      screen.setupEventListeners(callbacks);
+      if (screen.setup) {
+        screen.setup(callbacks);
+      } else if (screen.setupEventListeners) {
+        screen.setupEventListeners(callbacks);
+      }
     }
 
     this.currentScreen = screen;
