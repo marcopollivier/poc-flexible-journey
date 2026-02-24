@@ -28,11 +28,13 @@ Journey BFF (Backend for Frontend) que desacopla fluxos de jornada mobile da ló
 ## Jornadas Atuais
 
 ### UNEF (1 limite + endereço)
+
 ```
 PRE_OFFER → OFFER → DUE_DATE → ADDRESS_CONFIRMATION → END
 ```
 
 ### UEF (2 limites + PIX)
+
 ```
 PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 ```
@@ -44,6 +46,7 @@ PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 ## Padrões e Convenções
 
 ### API Contract (JourneyResponse)
+
 ```json
 {
   "journey_id": "unef_v1.0.0",
@@ -59,17 +62,20 @@ PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 ```
 
 ### Estrutura Go
+
 - **internal/journey/engine.go**: Transições de estado, merge de initial_context
 - **internal/handlers/**: HTTP handlers + DTOs (journey_id, session_id, navigation)
 - **internal/models/**: GORM models com JSON fields
 
 ### Frontend
+
 - **public/screens/**: Classes JavaScript para cada step type
 - **screen-manager.js**: Mapeia step types para screen classes
 - **journey-engine.js**: Client-side state management
 - Sem build - serve estáticos direto
 
 ### Database
+
 - **migrations/**: SQL executados automaticamente no primeiro startup via Docker volume mount
 - Tabelas: `journeys`, `user_journey_sessions`, `journey_navigation_histories`
 - Jornadas armazenadas como JSONB
@@ -78,19 +84,18 @@ PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 
 ## Comandos Essenciais
 
+> ⚠️ **Sempre prefira os comandos do Makefile** na raiz do projeto ao invés de rodar `docker compose` diretamente.
+
 ```bash
-# Subir sistema completo
-docker compose up -d
-
-# Validar jornadas
-./scripts/validate-journeys.sh
-
-# Rebuild completo (limpa banco)
-docker compose down -v && docker compose up -d
-
-# Acessar PostgreSQL
-docker exec -it postgres-journey psql -U postgres -d journey_db
+make up       # Sobe todos os containers
+make down     # Para todos os containers
+make restart  # Restart sem rebuild
+make rebuild  # Rebuild e restart do frontend (mudanças de UI)
+make reset    # Hard reset completo: destrói tudo e recria do zero
+make logs     # Exibe logs de todos os serviços
 ```
+
+> O `make reset` é o comando correto para hard reset — usa `docker stop/rm` por nome de container em vez de `docker compose rm`, que não funciona com podman-compose.
 
 ---
 
@@ -109,7 +114,7 @@ docker exec -it postgres-journey psql -U postgres -d journey_db
 
 1. Consultar [docs/JOURNEYS.md](../docs/JOURNEYS.md) para estrutura
 2. Criar/atualizar screen classes se necessário
-3. Adicionar migration SQL (005_*.sql)
+3. Adicionar migration SQL (005\_\*.sql)
 4. Atualizar testes Bruno
 5. Atualizar documentação
 6. Rebuild: `docker compose down -v && docker compose up -d`

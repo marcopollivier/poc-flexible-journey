@@ -16,7 +16,7 @@ class OfferScreen {
         </div>
 
         <div class="limits-container">
-          ${limits.length > 0 ? this.renderLimits(limits) : this.renderNoLimits()}
+          ${this.renderLimits(limits)}
         </div>
 
         ${this.renderContextInfo(context)}
@@ -69,14 +69,6 @@ class OfferScreen {
       .join("");
   }
 
-  renderNoLimits() {
-    return `
-      <div class="no-limits-message">
-        <p>⚠️ Nenhum limite disponível no momento.</p>
-      </div>
-    `;
-  }
-
   renderContextInfo(context) {
     if (!context.customer_name && !context.user_id) return "";
 
@@ -99,11 +91,9 @@ class OfferScreen {
 
   setup(callbacks) {
     const acceptBtn = document.getElementById("accept-offer-btn");
-    if (acceptBtn) {
+    if (acceptBtn && callbacks.onSubmit) {
       acceptBtn.addEventListener("click", () => {
-        if (callbacks.onNext) {
-          callbacks.onNext({ offer_accepted: true });
-        }
+        callbacks.onSubmit({ offer_accepted: true });
       });
     }
   }

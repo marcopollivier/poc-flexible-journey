@@ -108,8 +108,8 @@ class DueDateScreen {
           return;
         }
 
-        if (callbacks.onNext) {
-          callbacks.onNext({
+        if (callbacks.onSubmit) {
+          callbacks.onSubmit({
             due_date: parseInt(dueDate),
             elastic_limit: elasticLimit,
             auto_debit: autoDebit,

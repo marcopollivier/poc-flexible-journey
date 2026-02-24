@@ -41,11 +41,9 @@ class PreOfferScreen {
 
   setup(callbacks) {
     const continueBtn = document.getElementById("continue-btn");
-    if (continueBtn) {
+    if (continueBtn && callbacks.onContinue) {
       continueBtn.addEventListener("click", () => {
-        if (callbacks.onNext) {
-          callbacks.onNext({});
-        }
+        callbacks.onContinue({});
       });
     }
   }

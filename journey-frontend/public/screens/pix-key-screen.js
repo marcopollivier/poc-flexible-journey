@@ -111,8 +111,8 @@ class PixKeyScreen {
         const keyValue = pixKeyInput?.value.trim();
 
         if (skipPix) {
-          if (callbacks.onNext) {
-            callbacks.onNext({
+          if (callbacks.onSubmit) {
+            callbacks.onSubmit({
               pix_registered: false,
               skipped: true,
             });
@@ -130,8 +130,8 @@ class PixKeyScreen {
           return;
         }
 
-        if (callbacks.onNext) {
-          callbacks.onNext({
+        if (callbacks.onSubmit) {
+          callbacks.onSubmit({
             pix_registered: true,
             pix_key_type: keyType,
             pix_key_value: keyValue,

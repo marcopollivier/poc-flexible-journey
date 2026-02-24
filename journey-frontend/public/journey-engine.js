@@ -13,14 +13,6 @@ class JourneyEngine {
     initialContext = {},
     journeyVersion = "1.0.0",
   ) {
-    console.log("🚀 JourneyEngine.startJourney chamado com:", {
-      journeyName,
-      userId,
-      initialContext,
-      journeyVersion,
-      baseUrl: this.baseUrl,
-    });
-
     try {
       this.setLoading(true);
 
@@ -31,7 +23,7 @@ class JourneyEngine {
         initial_context: initialContext,
       };
 
-      console.log("📤 Enviando request:", requestBody);
+      console.log("📤 API: POST /journey/start");
 
       const response = await fetch(`${this.baseUrl}/journey/start`, {
         method: "POST",
@@ -41,12 +33,9 @@ class JourneyEngine {
         body: JSON.stringify(requestBody),
       });
 
-      console.log("📥 Response status:", response.status);
-      console.log("📥 Response headers:", [...response.headers.entries()]);
-
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("❌ Response não OK:", errorText);
+        console.error("❌ API Error:", response.status, errorText);
         let error;
         try {
           error = JSON.parse(errorText);
@@ -57,17 +46,13 @@ class JourneyEngine {
       }
 
       const data = await response.json();
-      console.log("✅ Resposta recebida:", data);
+      console.log("📥 API Response - Session:", data.session_id);
       this.currentSession = data.session_id;
       this.currentJourney = data;
 
       return data;
     } catch (error) {
-      console.error("💥 Erro completo em startJourney:", {
-        error: error.message,
-        stack: error.stack,
-        name: error.name,
-      });
+      console.error("❌ Erro ao iniciar jornada:", error.message);
       throw error;
     } finally {
       this.setLoading(false);
@@ -76,6 +61,7 @@ class JourneyEngine {
 
   // Processar próximo step
   async processStep(fromStep, action, payload = {}) {
+    console.log("📤 API: POST /journey/next - From:", fromStep);
     try {
       this.setLoading(true);
 
@@ -101,36 +87,18 @@ class JourneyEngine {
 
       if (!response.ok) {
         const error = await response.json();
+        console.error("❌ API Error:", response.status, error);
         throw new Error(error.message || "Erro ao processar step");
       }
 
       const data = await response.json();
+      console.log("📥 API Response - Next step:", data.navigation?.current);
       this.currentJourney = data;
 
       return data;
     } catch (error) {
-      console.error("Erro ao processar step:", error);
+      console.error("❌ Erro ao processar step:", error.message);
       throw error;
-    } finally {
-      this.setLoading(false);
-    }
-  }
-
-  // Obter estado atual da jornada
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Erro ao voltar");
-      }
-
-      const data = await response.json();
-      this.currentJourney = data;
     } finally {
       this.setLoading(false);
     }

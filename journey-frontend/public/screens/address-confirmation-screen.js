@@ -57,23 +57,9 @@ class AddressConfirmationScreen {
     if (form) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-
-        const address = addressInput?.value.trim();
-
-        if (!address) {
-          alert("Por favor, preencha o endereço");
-          return;
-        }
-
-        if (address.length < 20) {
-          alert("Por favor, forneça um endereço completo");
-          return;
-        }
-
-        if (callbacks.onNext) {
-          callbacks.onNext({
-            confirmed_address: address,
-          });
+        const address = addressInput?.value.trim() || "";
+        if (callbacks.onSubmit) {
+          callbacks.onSubmit({ confirmed_address: address });
         }
       });
     }

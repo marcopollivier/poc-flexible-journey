@@ -2,6 +2,7 @@ package journey
 
 import (
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/marcopollivier/poc-journey/journey-bff/internal/models"
@@ -11,36 +12,55 @@ import (
 func (e *Engine) getFirstStep(config models.JSON) string {
 	journeyConfig, ok := config["journey"].(map[string]interface{})
 	if !ok {
-		return "START" // fallback
+		return "START"
 	}
-
 	steps, ok := journeyConfig["steps"].(map[string]interface{})
 	if !ok {
-		return "START" // fallback
+		return "START"
 	}
+	return findFirstStepInMap(steps)
+}
 
-	// Look for entry type or START step
+// findFirstStepInMap finds the entry-point step deterministically.
+// Strategy: the first step is the one that no other step points to as "next".
+func findFirstStepInMap(steps map[string]interface{}) string {
+	log.Printf("🔍 [ENGINE.findFirstStep] Resolvendo entry-point entre %d steps...", len(steps))
+
+	// 1. Explicit entry type takes priority
 	for stepName, stepConfig := range steps {
-		if stepConfig, ok := stepConfig.(map[string]interface{}); ok {
-			if stepType, exists := stepConfig["type"].(string); exists && stepType == "entry" {
-				return stepName
-			}
-			if stepName == "START" {
+		if sc, ok := stepConfig.(map[string]interface{}); ok {
+			if stepType, exists := sc["type"].(string); exists && stepType == "entry" {
+				log.Printf("🎯 [ENGINE.findFirstStep] Entry type explícito encontrado: %s", stepName)
 				return stepName
 			}
 		}
 	}
 
-	// Return first step if no entry found
+	// 2. Find the step not referenced as 'next' by any other step
+	referenced := make(map[string]bool)
+	for _, stepConfig := range steps {
+		if sc, ok := stepConfig.(map[string]interface{}); ok {
+			if next, exists := sc["next"].(string); exists {
+				referenced[next] = true
+			}
+		}
+	}
+	log.Printf("🔍 [ENGINE.findFirstStep] Steps referenciados como 'next': %v", referenced)
 	for stepName := range steps {
-		return stepName
+		if !referenced[stepName] {
+			log.Printf("🎯 [ENGINE.findFirstStep] Entry-point determinado (não referenciado): %s", stepName)
+			return stepName
+		}
 	}
 
+	log.Printf("⚠️  [ENGINE.findFirstStep] Nenhum entry-point encontrado, fallback: START")
 	return "START" // ultimate fallback
 }
 
 // determineNextStep determines the next step based on current state and rules
 func (e *Engine) determineNextStep(session *models.UserJourneySession, action string, payload map[string]interface{}) (string, error) {
+	log.Printf("🔍 [ENGINE.determineNextStep] step=%s action=%s", session.CurrentStep, action)
+
 	journeyConfig, ok := session.Journey.Config["journey"].(map[string]interface{})
 	if !ok {
 		return "", fmt.Errorf("invalid journey configuration")
@@ -58,16 +78,19 @@ func (e *Engine) determineNextStep(session *models.UserJourneySession, action st
 
 	// Check if there are next_rules
 	if nextRules, exists := currentStepConfig["next_rules"]; exists {
+		log.Printf("📋 [ENGINE.determineNextStep] Usando next_rules para step=%s", session.CurrentStep)
 		return e.evaluateNextRules(nextRules, session.Context, payload)
 	}
 
 	// Simple next step
 	if nextStep, exists := currentStepConfig["next"]; exists {
 		if nextStepStr, ok := nextStep.(string); ok {
+			log.Printf("📋 [ENGINE.determineNextStep] Usando 'next' direto: %s → %s", session.CurrentStep, nextStepStr)
 			return nextStepStr, nil
 		}
 	}
 
+	log.Printf("⚠️  [ENGINE.determineNextStep] Sem 'next' definido para step=%s, fallback: END", session.CurrentStep)
 	return "END", nil // Default to END if no rules match
 }
 
@@ -77,6 +100,7 @@ func (e *Engine) evaluateNextRules(nextRules interface{}, context models.JSON, p
 	if !ok {
 		return "", fmt.Errorf("invalid next_rules format")
 	}
+	log.Printf("🔍 [ENGINE.evaluateNextRules] Avaliando %d regra(s)...", len(rules))
 
 	// Merge context and payload for evaluation
 	evalContext := make(map[string]interface{})
@@ -87,7 +111,7 @@ func (e *Engine) evaluateNextRules(nextRules interface{}, context models.JSON, p
 		evalContext[k] = v
 	}
 
-	for _, rule := range rules {
+	for i, rule := range rules {
 		ruleMap, ok := rule.(map[string]interface{})
 		if !ok {
 			continue
@@ -97,19 +121,24 @@ func (e *Engine) evaluateNextRules(nextRules interface{}, context models.JSON, p
 		next, hasNext := ruleMap["next"].(string)
 
 		if !hasCondition || !hasNext {
+			log.Printf("⚠️  [ENGINE.evaluateNextRules] Regra %d malformada (sem condition ou next), pulando", i)
 			continue
 		}
+		log.Printf("📋 [ENGINE.evaluateNextRules] Regra %d: condition=%q → next=%s", i, condition, next)
 
 		// Simple condition evaluation (you might want to use a proper expression evaluator)
 		if e.evaluateCondition(condition, evalContext) {
+			log.Printf("✅ [ENGINE.evaluateNextRules] Condição verdadeira → próximo step: %s", next)
 			// Apply context updates if present
 			if contextUpdates, exists := ruleMap["context_updates"]; exists {
 				e.applyContextUpdates(contextUpdates, evalContext, context)
 			}
 			return next, nil
 		}
+		log.Printf("📋 [ENGINE.evaluateNextRules] Regra %d: condição falsa, continuando...", i)
 	}
 
+	log.Printf("⚠️  [ENGINE.evaluateNextRules] Nenhuma regra matched, fallback: END")
 	return "END", nil // Default fallback
 }
 
@@ -122,6 +151,7 @@ func (e *Engine) evaluateCondition(condition string, context map[string]interfac
 	if strings.Contains(condition, "==") {
 		parts := strings.Split(condition, "==")
 		if len(parts) != 2 {
+			log.Printf("⚠️  [ENGINE.evaluateCondition] Formato inválido para ==: %q", condition)
 			return false
 		}
 
@@ -133,17 +163,22 @@ func (e *Engine) evaluateCondition(condition string, context map[string]interfac
 
 		// Get value from context
 		if val, exists := context[left]; exists {
-			return fmt.Sprintf("%v", val) == right
+			result := fmt.Sprintf("%v", val) == right
+			log.Printf("📋 [ENGINE.evaluateCondition] %s == %q | contexto[%s]=%v | resultado=%v", left, right, left, val, result)
+			return result
 		}
+		log.Printf("⚠️  [ENGINE.evaluateCondition] Chave %q não encontrada no contexto", left)
 	}
 
 	// Handle direct boolean values
 	if val, exists := context[condition]; exists {
 		if boolVal, ok := val.(bool); ok {
+			log.Printf("📋 [ENGINE.evaluateCondition] bool %q = %v", condition, boolVal)
 			return boolVal
 		}
 	}
 
+	log.Printf("⚠️  [ENGINE.evaluateCondition] Condição não avaliada: %q → false", condition)
 	return false
 }
 
@@ -202,14 +237,18 @@ func (e *Engine) buildJourneyResponse(session *models.UserJourneySession, journe
 	// Calculate progress (basic implementation)
 	totalSteps := len(steps)
 	currentStepNumber := e.getStepNumber(session.CurrentStep, steps)
+	log.Printf("📊 [ENGINE.buildResponse] session=%s step=%s (%d/%d) type=%s next=%q",
+		session.SessionID, session.CurrentStep, currentStepNumber, totalSteps,
+		currentStepConfig["type"], nextStep)
 
 	// Determine available actions
 	actions := []string{"submit", "cancel"}
 
 	return &JourneyResponse{
-		JourneyID: fmt.Sprintf("%s_v%s", journey.Name, journey.Version),
-		SessionID: session.SessionID,
-		Context:   session.Context,
+		JourneyID:  fmt.Sprintf("%s_v%s", journey.Name, journey.Version),
+		SessionID:  session.SessionID,
+		Context:    session.Context,
+		StepConfig: currentStepConfig,
 		Navigation: NavigationResponse{
 			Current: session.CurrentStep,
 			Next:    nextStep,
@@ -222,14 +261,29 @@ func (e *Engine) buildJourneyResponse(session *models.UserJourneySession, journe
 	}, nil
 }
 
-// getStepNumber returns the step number for progress calculation
+// getStepNumber returns the step number by walking the chain from entry to currentStep.
+// This is deterministic regardless of Go map iteration order.
 func (e *Engine) getStepNumber(currentStep string, steps map[string]interface{}) int {
-	i := 1
-	for stepName := range steps {
-		if stepName == currentStep {
-			return i
+	first := findFirstStepInMap(steps)
+	step := first
+	num := 1
+	for step != "" {
+		if step == currentStep {
+			return num
 		}
-		i++
+		sc, ok := steps[step].(map[string]interface{})
+		if !ok {
+			break
+		}
+		next, ok := sc["next"].(string)
+		if !ok {
+			break
+		}
+		step = next
+		num++
+		if num > 100 { // guard against cycles
+			break
+		}
 	}
 	return 1
 }

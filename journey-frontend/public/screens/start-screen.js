@@ -19,8 +19,6 @@ class StartScreen {
             <select id="journey-select" class="form-control">
               <option value="unef">💳 Produto UNEF (1 limite + endereço)</option>
               <option value="uef">🏦 Produto UEF (2 limites + PIX)</option>
-              <option value="simple_flow">📝 Fluxo Simples (Demo)</option>
-              <option value="credit_acquisition">🔍 Aquisição de Crédito (Demo)</option>
             </select>
           </div>
 
@@ -54,9 +52,17 @@ class StartScreen {
   }
 
   setupEventListeners(callbacks) {
+    console.log(
+      "🟡 [START-SCREEN.setupEventListeners] Configurando listeners...",
+    );
     const startButton = document.getElementById("start-journey");
     const journeySelect = document.getElementById("journey-select");
     const userIdInput = document.getElementById("user-id");
+    console.log("🔍 [START-SCREEN.setupEventListeners] Elementos:", {
+      startButton,
+      journeySelect,
+      userIdInput,
+    });
 
     if (startButton && callbacks.onStartJourney) {
       startButton.addEventListener("click", () => {

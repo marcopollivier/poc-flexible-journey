@@ -24,12 +24,13 @@ type NavigationRequest struct {
 
 // JourneyResponse represents the response with journey state
 type JourneyResponse struct {
-	JourneyID string                 `json:"journey_id"`
-	SessionID string                 `json:"session_id"`
-	Context   map[string]interface{} `json:"context"`
-	Navigation NavigationResponse    `json:"navigation"`
-	Validation ValidationResponse    `json:"validation,omitempty"`
-	Actions   []string              `json:"actions"`
+	JourneyID  string                 `json:"journey_id"`
+	SessionID  string                 `json:"session_id"`
+	Context    map[string]interface{} `json:"context"`
+	Navigation NavigationResponse     `json:"navigation"`
+	Validation ValidationResponse     `json:"validation,omitempty"`
+	StepConfig map[string]interface{} `json:"step_config,omitempty"`
+	Actions    []string               `json:"actions"`
 }
 
 // NavigationResponse represents navigation state

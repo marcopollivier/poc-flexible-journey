@@ -1,7 +1,22 @@
 // Screen Manager - Gerencia as diferentes telas da jornada
+console.log("🟢 [SCREEN-MANAGER] Definindo classe ScreenManager");
 
 class ScreenManager {
   constructor() {
+    console.log("🟢 [SCREEN-MANAGER] Constructor chamado");
+    console.log("🔍 [SCREEN-MANAGER] Verificando classes de screens:");
+    console.log("  - StartScreen:", typeof StartScreen);
+    console.log("  - PreOfferScreen:", typeof PreOfferScreen);
+    console.log("  - OfferScreen:", typeof OfferScreen);
+    console.log("  - DueDateScreen:", typeof DueDateScreen);
+    console.log(
+      "  - AddressConfirmationScreen:",
+      typeof AddressConfirmationScreen,
+    );
+    console.log("  - PixKeyScreen:", typeof PixKeyScreen);
+    console.log("  - ProcessingScreen:", typeof ProcessingScreen);
+    console.log("  - EndScreen:", typeof EndScreen);
+
     this.screens = {
       start: new StartScreen(),
       preOffer: new PreOfferScreen(),
@@ -35,10 +50,19 @@ class ScreenManager {
   // Renderizar tela baseada no step
   renderScreen(stepName, stepType, stepConfig, context, callbacks) {
     const screenType = this.getScreenTypeForStep(stepType);
+    console.log("🎨 ScreenManager.renderScreen:");
+    console.log(
+      "  stepName:",
+      stepName,
+      "| stepType:",
+      stepType,
+      "→ screenType:",
+      screenType,
+    );
     const screen = this.screens[screenType];
 
     if (!screen) {
-      console.error(`Screen type '${screenType}' not found`);
+      console.error(`❌ Screen type '${screenType}' não encontrada`);
       return;
     }
 
@@ -53,7 +77,9 @@ class ScreenManager {
     // Renderizar HTML
     const container = document.getElementById("journey-content");
     if (container) {
+      console.log("📝 Renderizando HTML da screen...");
       container.innerHTML = screen.render(stepConfig, context, stepName);
+      console.log("✅ HTML renderizado");
 
       // Setup event listeners (suporta ambos os métodos)
       if (screen.setup) {
@@ -72,12 +98,28 @@ class ScreenManager {
     const container = document.getElementById("start-screen");
 
     if (container) {
+      console.log("🟡 [SCREEN-MANAGER.renderStartScreen] Renderizando HTML...");
       container.innerHTML = screen.render();
+      console.log("✅ [SCREEN-MANAGER.renderStartScreen] HTML renderizado");
+
       if (screen.setup) {
+        console.log(
+          "🟡 [SCREEN-MANAGER.renderStartScreen] Chamando screen.setup()",
+        );
         screen.setup(callbacks);
       } else if (screen.setupEventListeners) {
+        console.log(
+          "🟡 [SCREEN-MANAGER.renderStartScreen] Chamando screen.setupEventListeners()",
+        );
         screen.setupEventListeners(callbacks);
       }
+      console.log(
+        "✅ [SCREEN-MANAGER.renderStartScreen] Event listeners configurados",
+      );
+    } else {
+      console.error(
+        "❌ [SCREEN-MANAGER.renderStartScreen] Container não encontrado!",
+      );
     }
 
     this.currentScreen = screen;
