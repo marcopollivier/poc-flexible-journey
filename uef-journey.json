@@ -42,13 +42,13 @@
       "limits": [
         {
           "type": "Limite Rotativo",
-          "amount": 3000.00,
+          "amount": 3000.0,
           "category": "Aprovado",
           "description": "Crédito rotativo para uso livre"
         },
         {
           "type": "Limite Parcelado",
-          "amount": 8000.00,
+          "amount": 8000.0,
           "category": "Aprovado",
           "description": "Crédito para compras parceladas"
         }

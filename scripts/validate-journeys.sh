@@ -46,14 +46,12 @@ if [ $? -eq 0 ]; then
     # Conta quantas jornadas existem
     COUNT=$($CONTAINER_CMD exec postgres-journey psql -U postgres -d journey_db -t -c "SELECT COUNT(*) FROM journeys;" 2>/dev/null | xargs)
     
-    if [ "$COUNT" -ge 4 ]; then
+    if [ "$COUNT" -ge 2 ]; then
         echo "✅ Todas as jornadas foram criadas ($COUNT jornadas encontradas)"
         echo ""
         echo "🎯 Jornadas esperadas:"
         echo "  ✓ UNEF (1 limite + endereço)"
         echo "  ✓ UEF (2 limites + PIX)"
-        echo "  ✓ simple_flow (demo)"
-        echo "  ✓ credit_acquisition (demo)"
         echo ""
         echo "🚀 Acesse: http://localhost:3000"
     else

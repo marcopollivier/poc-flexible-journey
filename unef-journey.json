@@ -42,7 +42,7 @@
       "limits": [
         {
           "type": "Crédito UNEF",
-          "amount": 5000.00,
+          "amount": 5000.0,
           "category": "Aprovado",
           "description": "Limite de crédito pré-aprovado"
         }

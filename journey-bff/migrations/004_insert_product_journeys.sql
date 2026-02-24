@@ -1,8 +1,8 @@
 -- 004_insert_product_journeys.sql
 -- Script de inserção das jornadas de produtos UNEF e UEF
 
--- Limpar jornadas de produtos se existirem
-DELETE FROM journeys WHERE name IN ('unef', 'uef');
+-- Limpar todas as jornadas anteriores (apenas UNEF, UEF, simple_flow, credit_acquisition)
+DELETE FROM journeys WHERE name IN ('unef', 'uef', 'simple_flow', 'credit_acquisition');
 
 -- ============================================
 -- Jornada UNEF (1 limite, COM endereço, SEM PIX)
