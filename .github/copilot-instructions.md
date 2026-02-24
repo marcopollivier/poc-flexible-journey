@@ -1,102 +1,128 @@
 # Journey Control POC - Instruções para Agentes de Codificação IA
 
+## 📚 Documentação Principal
+
+**IMPORTANTE**: Antes de qualquer modificação no projeto, sempre consulte a documentação em `docs/`:
+
+- **[docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)** - Arquitetura completa, componentes, decisões de design, limitações
+- **[docs/JOURNEYS.md](../docs/JOURNEYS.md)** - Jornadas UNEF e UEF, steps, contratos de API, screen types
+- **[docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md)** - Setup, migrations, testes, troubleshooting, como adicionar jornadas
+
+Ao fazer alterações no código, **sempre atualize a documentação correspondente** para manter a consistência.
+
+---
+
 ## Visão Geral do Projeto
 
-Este é um **Journey BFF (Backend for Frontend)** que desacopla os fluxos de jornada mobile da lógica hardcoded. O sistema controla jornadas dinâmicas de usuários através de configurações JSON, permitindo versionamento e gerenciamento de estado persistente sem exigir mudanças no frontend.
+Journey BFF (Backend for Frontend) que desacopla fluxos de jornada mobile da lógica hardcoded. Controla jornadas dinâmicas através de configurações JSON com versionamento e estado persistente.
 
-### Componentes da Arquitetura
+### Componentes
 
-- **journey-bff/**: Go BFF com framework Gin + PostgreSQL
-- **journey-frontend/**: Proxy Node.js + simulador mobile vanilla JS
-- **Testes Bruno API**: Conjunto completo de testes API para operações de jornada
+- **journey-bff/**: Go 1.23 + Gin + GORM + PostgreSQL
+- **journey-frontend/**: Node.js 18 + Express (proxy) + Vanilla JS
+- **PostgreSQL 15**: Configurações de jornadas, sessões, histórico
+- **Bruno API Tests**: Testes completos para UNEF e UEF
 
-## Padrões de Design Principais
+---
 
-### Estrutura de Configuração de Jornadas
+## Jornadas Atuais
 
-Definições de jornadas são armazenadas no PostgreSQL como configurações JSON:
+### UNEF (1 limite + endereço)
+```
+PRE_OFFER → OFFER → DUE_DATE → ADDRESS_CONFIRMATION → END
+```
 
+### UEF (2 limites + PIX)
+```
+PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
+```
+
+**Limites são dinâmicos**: fornecidos no `initial_context` ao chamar `/journey/start`, não hardcoded na configuração.
+
+---
+
+## Padrões e Convenções
+
+### API Contract (JourneyResponse)
 ```json
 {
-  "journey": {
-    "name": "simple_flow",
-    "version": "1.0.0",
-    "steps": {
-      "START": { "type": "entry", "next": "STEP1", "title": "Bem-vindo" },
-      "STEP1": { "type": "form", "next": "END", "previous": "START" }
-    }
-  }
+  "journey_id": "unef_v1.0.0",
+  "session_id": "uuid",
+  "context": { "limits": [...], "user_data": {...} },
+  "navigation": {
+    "current": "OFFER",
+    "next": "DUE_DATE",
+    "progress": { "step": 2, "total": 5 }
+  },
+  "actions": ["submit", "cancel"]
 }
 ```
 
-- Steps definem: `type` (entry/form/processing/approval/end), navegação (`next`/`previous`), metadados de UI
-- Versionamento de jornadas permite usuários no meio da jornada continuar na versão original
-- Estado da sessão persiste na tabela `user_journey_sessions` com histórico de navegação
+### Estrutura Go
+- **internal/journey/engine.go**: Transições de estado, merge de initial_context
+- **internal/handlers/**: HTTP handlers + DTOs (journey_id, session_id, navigation)
+- **internal/models/**: GORM models com JSON fields
 
-### APIs Principais & Fluxo de Dados
+### Frontend
+- **public/screens/**: Classes JavaScript para cada step type
+- **screen-manager.js**: Mapeia step types para screen classes
+- **journey-engine.js**: Client-side state management
+- Sem build - serve estáticos direto
 
-1. **POST /api/v1/journey/start** - Cria sessão, retorna estado inicial da jornada
-2. **POST /api/v1/journey/next** - Processa transições de steps com payload
-3. **GET /api/v1/journey/state/:sessionId** - Recupera estado atual da jornada
-4. **POST /api/v1/journey/back** - Manipula navegação para trás
+### Database
+- **migrations/**: SQL executados automaticamente no primeiro startup via Docker volume mount
+- Tabelas: `journeys`, `user_journey_sessions`, `journey_navigation_histories`
+- Jornadas armazenadas como JSONB
 
-Todas as respostas seguem a estrutura `JourneyResponse` com campos `navigation`, `context` e `actions`.
+---
 
-## Fluxos de Desenvolvimento
-
-### Configuração de Desenvolvimento Local
+## Comandos Essenciais
 
 ```bash
-# Iniciar PostgreSQL com migrations
-cd journey-bff && make docker-up
-sleep 5  # Aguardar DB ficar pronto
+# Subir sistema completo
+docker compose up -d
 
-# Executar Go BFF (porta 8080)
-make run
+# Validar jornadas
+./scripts/validate-journeys.sh
 
-# Executar proxy frontend (porta 3000)
-cd ../journey-frontend && npm start
+# Rebuild completo (limpa banco)
+docker compose down -v && docker compose up -d
+
+# Acessar PostgreSQL
+docker exec -it postgres-journey psql -U postgres -d journey_db
 ```
 
-### Gerenciamento de Jornadas
+---
 
-- Adicionar jornadas via SQL INSERT na tabela `journeys` (ver [bruno/HOWTO-Journey-Management.md](bruno/HOWTO-Journey-Management.md))
-- Testar com coleção Bruno API: `bruno/API Tests/` contém testes completos de fluxo de jornada
-- Simulador frontend acessível em http://localhost:3000
+## Regras Importantes
 
-### Deploy com Containers
+1. **Limites dinâmicos**: Sempre enviados no `initial_context`, nunca hardcoded
+2. **Versionamento**: Usuários em jornadas antigas não são impactados por novas versões
+3. **Migrations automáticas**: Executam no primeiro startup, arquivos em ordem alfabética
+4. **Documentação sincronizada**: Ao alterar código, atualizar `docs/` correspondente
+5. **Testes Bruno**: Usar variáveis de ambiente para session_id e journey_id
+6. **Docker/Podman**: Scripts detectam automaticamente qual usar
 
-- `docker-compose.yml` principal orquestra PostgreSQL + ambos os apps
-- Dockerfiles individuais em cada diretório de serviço
-- Usa Podman/Docker intercambiavelmente (verificar contexto do terminal)
+---
 
-## Convenções Específicas do Projeto
+## Ao Modificar Jornadas
 
-### Estrutura do Código Go
+1. Consultar [docs/JOURNEYS.md](../docs/JOURNEYS.md) para estrutura
+2. Criar/atualizar screen classes se necessário
+3. Adicionar migration SQL (005_*.sql)
+4. Atualizar testes Bruno
+5. Atualizar documentação
+6. Rebuild: `docker compose down -v && docker compose up -d`
 
-- **internal/journey/engine.go**: Lógica de negócio principal para transições de estado de jornada
-- **internal/handlers/**: Handlers HTTP Gin com conversões DTO
-- **internal/models/**: Modelos GORM (`Journey`, `UserJourneySession`, `NavigationHistory`)
-- Usa UUID para IDs de sessão, campos JSON GORM para armazenamento flexível de contexto
+---
 
-### Arquitetura Frontend
+## Pontos de Atenção
 
-- **journey-engine.js**: Classe de gerenciamento de estado de jornada client-side
-- Server.js atua como proxy para evitar CORS (rotas `/api` → BFF porta 8080)
-- UI do simulador mobile renderiza dinamicamente baseado nos tipos de step da jornada
-- Sem processo de build - serve arquivos estáticos diretamente
-
-### Integração com Banco de Dados
-
-- PostgreSQL com auto-migrations GORM
-- Contexto armazenado como `models.JSON` (map[string]interface{})
-- Histórico de navegação rastreia todos os movimentos do usuário para debugging/analytics
-
-## Pontos de Integração
-
-- Frontend comunica via fetch API através do proxy Express
-- Configurações de jornada carregadas do banco de dados, não arquivos (diferente dos exemplos `singleflow.json`/`creditjourney.json`)
-- CORS configurado no Go para acesso direto à API se necessário
-- Gerenciamento de sessão via tokens UUID, sem camada de autenticação
+- Frontend comunica via proxy Express (evita CORS)
+- Session management via UUID, sem autenticação
+- Context armazenado como `models.JSON` (map[string]interface{})
+- Histórico completo de navegação para analytics
+- Sem cache de configurações (consulta DB sempre)
+- Sessões não expiram automaticamente
 
 Ao modificar jornadas, atualizar registros do banco de dados, não arquivos JSON. Os arquivos JSON na raiz são apenas exemplos/templates.

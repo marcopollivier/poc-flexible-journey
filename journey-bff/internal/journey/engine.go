@@ -36,7 +36,7 @@ func (e *Engine) StartJourney(journeyName, version, userID string, initialContex
 	// Create session
 	sessionID := uuid.New().String()
 	context := make(models.JSON)
-	
+
 	// Merge journey's initial_context first
 	if journeyConfig, ok := journey.Config["journey"].(map[string]interface{}); ok {
 		if journeyInitialContext, ok := journeyConfig["initial_context"].(map[string]interface{}); ok {
@@ -45,7 +45,7 @@ func (e *Engine) StartJourney(journeyName, version, userID string, initialContex
 			}
 		}
 	}
-	
+
 	// Override with provided initialContext
 	if initialContext != nil {
 		for k, v := range initialContext {

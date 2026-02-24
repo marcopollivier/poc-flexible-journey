@@ -5,16 +5,19 @@
 ### UNEF (Uma Conta, Um Limite, Endereço)
 
 **Características:**
+
 - 1 limite de crédito
 - Coleta de endereço para entrega de cartão físico
 - Sem cadastro de PIX
 
 **Fluxo:**
+
 ```
 PRE_OFFER → OFFER → DUE_DATE → ADDRESS_CONFIRMATION → END
 ```
 
 **Exemplo de Start Request:**
+
 ```json
 {
   "journey_name": "unef",
@@ -24,7 +27,7 @@ PRE_OFFER → OFFER → DUE_DATE → ADDRESS_CONFIRMATION → END
     "limits": [
       {
         "type": "Crédito UNEF",
-        "amount": 5000.00,
+        "amount": 5000.0,
         "category": "Aprovado",
         "description": "Limite pré-aprovado"
       }
@@ -67,16 +70,19 @@ PRE_OFFER → OFFER → DUE_DATE → ADDRESS_CONFIRMATION → END
 ### UEF (Uma Conta, Dois Limites, PIX)
 
 **Características:**
+
 - 2 limites de crédito (rotativo + parcelado)
 - Cadastro de chave PIX
 - Sem coleta de endereço
 
 **Fluxo:**
+
 ```
 PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 ```
 
 **Exemplo de Start Request:**
+
 ```json
 {
   "journey_name": "uef",
@@ -86,13 +92,13 @@ PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
     "limits": [
       {
         "type": "Limite Rotativo",
-        "amount": 3000.00,
+        "amount": 3000.0,
         "category": "Aprovado",
         "description": "Crédito rotativo"
       },
       {
         "type": "Limite Parcelado",
-        "amount": 8000.00,
+        "amount": 8000.0,
         "category": "Aprovado",
         "description": "Crédito parcelado"
       }
@@ -137,6 +143,7 @@ PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 ## Screen Types (Frontend)
 
 ### Mapeamento de Types
+
 ```javascript
 {
   'pre_offer': PreOfferScreen,
@@ -150,16 +157,17 @@ PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 ```
 
 ### Estrutura de Screen Class
+
 ```javascript
 class ExampleScreen {
   constructor(container) {
     this.container = container;
   }
-  
+
   render(context, navigation) {
     // Renderiza HTML
   }
-  
+
   setup(onNext) {
     // Configura event listeners
     // Chama onNext(payload) ao completar
@@ -172,7 +180,9 @@ class ExampleScreen {
 ## API Endpoints
 
 ### POST /api/v1/journey/start
+
 **Request:**
+
 ```json
 {
   "journey_name": "unef|uef",
@@ -187,7 +197,9 @@ class ExampleScreen {
 **Response:** JourneyResponse com navigation.current = primeiro step
 
 ### POST /api/v1/journey/next
+
 **Request:**
+
 ```json
 {
   "journey_id": "unef_v1.0.0",
@@ -205,10 +217,13 @@ class ExampleScreen {
 **Response:** JourneyResponse com navigation.current = próximo step
 
 ### GET /api/v1/journey/state/:sessionId
+
 **Response:** JourneyResponse com estado atual
 
 ### POST /api/v1/journey/back
+
 **Request:**
+
 ```json
 {
   "session_id": "uuid"

@@ -7,6 +7,7 @@ Sistema de controle de jornadas mobile dinâmicas através de BFF (Backend for F
 ## Componentes
 
 ### 1. Journey BFF (Go + Gin)
+
 - **Porta**: 8080
 - **Tecnologia**: Go 1.23, Gin Framework, GORM
 - **Responsabilidades**:
@@ -17,6 +18,7 @@ Sistema de controle de jornadas mobile dinâmicas através de BFF (Backend for F
   - Persistência de histórico de navegação
 
 ### 2. Journey Frontend (Node.js Proxy + Vanilla JS)
+
 - **Porta**: 3000
 - **Tecnologia**: Express.js (proxy) + Vanilla JavaScript (UI)
 - **Responsabilidades**:
@@ -26,6 +28,7 @@ Sistema de controle de jornadas mobile dinâmicas através de BFF (Backend for F
   - UI responsiva sem processo de build
 
 ### 3. PostgreSQL 15
+
 - **Porta**: 5432
 - **Container**: postgres-journey
 - **Tabelas**:
@@ -58,6 +61,7 @@ Mobile/Frontend renderiza próximo step
 ## Estrutura de Dados
 
 ### Journey Configuration (JSON)
+
 ```json
 {
   "journey": {
@@ -81,6 +85,7 @@ Mobile/Frontend renderiza próximo step
 ```
 
 ### JourneyResponse (API Contract)
+
 ```json
 {
   "journey_id": "unef_v1.0.0",
@@ -105,23 +110,29 @@ Mobile/Frontend renderiza próximo step
 ## Decisões de Design
 
 ### 1. Limites Dinâmicos via initial_context
+
 Limites de crédito são fornecidos pelo serviço externo ao chamar `/journey/start`, permitindo ofertas personalizadas por usuário sem hardcoding.
 
 ### 2. Versionamento de Jornadas
+
 Cada jornada tem name + version. Usuários no meio de uma jornada continuam na versão original mesmo após deploy de novas versões.
 
 ### 3. Sessões com UUID
+
 Cada sessão tem UUID único. Estado completo persistido no PostgreSQL para recuperação em caso de interrupção.
 
 ### 4. Frontend Sem Build
+
 Vanilla JS servindo arquivos estáticos diretamente. Proxy Express apenas para CORS. Reduz complexidade de deployment.
 
 ### 5. Step Types e Screen Manager
+
 Frontend tem screen manager que mapeia step types (pre_offer, offer, due_date) para classes JavaScript correspondentes, renderizando dinamicamente.
 
 ## Estrutura de Código
 
 ### Backend (Go)
+
 ```
 journey-bff/
 ├── internal/
@@ -135,6 +146,7 @@ journey-bff/
 ```
 
 ### Frontend (Node.js + Vanilla JS)
+
 ```
 journey-frontend/
 ├── server.js           # Express proxy
@@ -156,12 +168,14 @@ journey-frontend/
 ## Escalabilidade e Limitações
 
 ### ✅ O que funciona bem
+
 - Versionamento de jornadas sem impacto em usuários ativos
 - Configuração de jornadas via JSON no banco
 - Histórico completo de navegação para analytics
 - Frontend desacoplado com renderização dinâmica
 
 ### ⚠️ Limitações conhecidas
+
 - Avaliação de condições simples (não usa expression evaluator robusto)
 - Sem cache de configurações de jornadas
 - Sessões não expiram automaticamente

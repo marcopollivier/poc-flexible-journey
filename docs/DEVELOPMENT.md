@@ -3,6 +3,7 @@
 ## Setup Local
 
 ### Requisitos
+
 - Docker ou Podman
 - Go 1.23+ (para desenvolvimento)
 - Node.js 18+ (para desenvolvimento)
@@ -21,25 +22,29 @@ sleep 5
 ```
 
 **Portas:**
-- Frontend: http://localhost:3000
-- API BFF: http://localhost:8080
+
+- Frontend: <http://localhost:3000>
+- API BFF: <http://localhost:8080>
 - PostgreSQL: localhost:5432
 
 ### Desenvolvimento Local (sem Docker)
 
 **PostgreSQL:**
+
 ```bash
 cd journey-bff
 make docker-up  # Sobe apenas PostgreSQL
 ```
 
 **Go BFF:**
+
 ```bash
 cd journey-bff
 make run  # Porta 8080
 ```
 
 **Frontend:**
+
 ```bash
 cd journey-frontend
 npm install
@@ -58,12 +63,14 @@ volumes:
 ```
 
 **Ordem de execução:**
+
 1. `001_create_tables.sql` - Cria tabelas journeys, user_journey_sessions, journey_navigation_histories
 2. `002_insert_sample_journeys.sql` - Vazio (mantido para compatibilidade)
 3. `003_setup_database.sql` - Cria índices e otimiza
 4. `004_insert_product_journeys.sql` - Insere jornadas UNEF e UEF
 
 **Para re-executar migrations:**
+
 ```bash
 # Destruir volume e recriar
 docker compose down -v
@@ -71,6 +78,7 @@ docker compose up -d
 ```
 
 **Para inserir jornadas manualmente:**
+
 ```bash
 ./scripts/insert-product-journeys.sh
 ```
@@ -82,11 +90,13 @@ docker compose up -d
 Bruno é o cliente de API REST usado para testar os endpoints.
 
 ### Setup Bruno
-1. Instalar Bruno: https://www.usebruno.com/
+
+1. Instalar Bruno: <https://www.usebruno.com/>
 2. Abrir diretório `bruno/` como coleção
-3. Selecionar ambiente "Local" (baseUrl: http://localhost:8080)
+3. Selecionar ambiente "Local" (baseUrl: <http://localhost:8080>)
 
 ### Estrutura de Testes
+
 ```
 bruno/
 ├── UNEF/
@@ -104,6 +114,7 @@ bruno/
 ```
 
 ### Executar Testes
+
 1. Executar `01-start-*-journey.bru` - salva `session_id` e `journey_id` em variáveis
 2. Executar testes seguintes em ordem - variáveis são passadas automaticamente
 3. Último teste valida chegada na tela END com todos os dados coletados
@@ -113,13 +124,14 @@ bruno/
 ## Adicionar Nova Jornada
 
 ### 1. Criar Screen Classes (se necessário)
+
 ```javascript
 // journey-frontend/public/screens/my-new-screen.js
 class MyNewScreen {
   constructor(container) {
     this.container = container;
   }
-  
+
   render(context, navigation) {
     this.container.innerHTML = `
       <div class="my-new-content">
@@ -128,16 +140,17 @@ class MyNewScreen {
       </div>
     `;
   }
-  
+
   setup(onNext) {
-    document.getElementById('nextBtn').onclick = () => {
-      onNext({ my_data: 'value' });
+    document.getElementById("nextBtn").onclick = () => {
+      onNext({ my_data: "value" });
     };
   }
 }
 ```
 
 ### 2. Registrar no Screen Manager
+
 ```javascript
 // journey-frontend/public/screens/screen-manager.js
 constructor(container) {
@@ -157,6 +170,7 @@ getScreenTypeForStep(stepType) {
 ```
 
 ### 3. Adicionar Estilos
+
 ```css
 /* journey-frontend/public/styles.css */
 .my-new-content {
@@ -165,6 +179,7 @@ getScreenTypeForStep(stepType) {
 ```
 
 ### 4. Criar Migration SQL
+
 ```sql
 -- journey-bff/migrations/005_insert_new_journey.sql
 DELETE FROM journeys WHERE name = 'my_journey';
@@ -198,6 +213,7 @@ VALUES (
 ```
 
 ### 5. Re-inicializar Banco
+
 ```bash
 docker compose down -v
 docker compose up -d
@@ -262,6 +278,7 @@ make docker-build
 ## Troubleshooting
 
 ### Porta já em uso
+
 ```bash
 # Verificar o que está usando a porta
 lsof -i :8080  # BFF
@@ -273,17 +290,20 @@ kill -9 <PID>
 ```
 
 ### Migrations não executadas
+
 ```bash
 # Re-executar migrations manualmente
 docker exec postgres-journey psql -U postgres -d journey_db -f /docker-entrypoint-initdb.d/004_insert_product_journeys.sql
 ```
 
 ### Frontend não carrega screens
+
 1. Verificar console do browser (F12)
 2. Confirmar que todos os arquivos .js estão sendo carregados
 3. Verificar se screen manager tem mapeamento do step type
 
 ### Jornada não encontrada
+
 ```bash
 # Verificar se jornada existe
 docker exec postgres-journey psql -U postgres -d journey_db -c "SELECT * FROM journeys WHERE name = 'unef';"
@@ -293,6 +313,7 @@ docker exec postgres-journey psql -U postgres -d journey_db -c "SELECT * FROM jo
 ```
 
 ### Session ID inválido
+
 - Session ID expira? Não, mas pode ser manualmente deletado
 - Verificar se você está passando o session_id correto nos requests seguintes
 - No Bruno, variáveis são salvas automaticamente no primeiro teste

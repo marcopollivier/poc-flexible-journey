@@ -63,6 +63,7 @@ open http://localhost:3000
 ## 🧪 Testes
 
 Testes de API com Bruno em `bruno/`:
+
 - `UNEF/` - 5 testes cobrindo fluxo completo
 - `UEF/` - 5 testes cobrindo fluxo completo
 
@@ -83,6 +84,7 @@ Testes de API com Bruno em `bruno/`:
 ## 🔧 Desenvolvimento
 
 Ver [DEVELOPMENT.md](docs/DEVELOPMENT.md) para:
+
 - Setup local detalhado
 - Comandos úteis
 - Como adicionar novas jornadas
