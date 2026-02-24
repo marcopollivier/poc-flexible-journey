@@ -16,18 +16,6 @@ VALUES (
       "journey": {
         "name": "unef",
         "version": "1.0.0",
-        "initial_context": {
-          "product_name": "UNEF",
-          "approved_offer_at": "2026-02-04T16:00:00Z",
-          "limits": [
-            {
-              "type": "Crédito UNEF",
-              "amount": 5000.00,
-              "category": "Aprovado",
-              "description": "Limite de crédito pré-aprovado para você"
-            }
-          ]
-        },
         "steps": {
           "PRE_OFFER": {
             "type": "pre_offer",
@@ -78,24 +66,6 @@ VALUES (
       "journey": {
         "name": "uef",
         "version": "1.0.0",
-        "initial_context": {
-          "product_name": "UEF",
-          "approved_offer_at": "2026-02-04T16:00:00Z",
-          "limits": [
-            {
-              "type": "Limite Rotativo",
-              "amount": 3000.00,
-              "category": "Aprovado",
-              "description": "Crédito rotativo para uso livre"
-            },
-            {
-              "type": "Limite Parcelado",
-              "amount": 8000.00,
-              "category": "Aprovado",
-              "description": "Crédito para compras parceladas"
-            }
-          ]
-        },
         "steps": {
           "PRE_OFFER": {
             "type": "pre_offer",

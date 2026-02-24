@@ -13,7 +13,24 @@ post {
 body:json {
   {
     "journey_name": "uef",
-    "user_id": "user_uef_456"
+    "user_id": "user_uef_456",
+    "initial_context": {
+      "product_name": "UEF",
+      "limits": [
+        {
+          "type": "Limite Rotativo",
+          "amount": 3000.00,
+          "category": "Aprovado",
+          "description": "Crédito rotativo para uso livre"
+        },
+        {
+          "type": "Limite Parcelado",
+          "amount": 8000.00,
+          "category": "Aprovado",
+          "description": "Crédito para compras parceladas"
+        }
+      ]
+    }
   }
 }
 

@@ -2,18 +2,6 @@
   "journey": {
     "name": "unef",
     "version": "1.0.0",
-    "initial_context": {
-      "product_name": "UNEF",
-      "approved_offer_at": "2026-02-04T16:00:00Z",
-      "limits": [
-        {
-          "type": "Crédito UNEF",
-          "amount": 5000.0,
-          "category": "Aprovado",
-          "description": "Limite de crédito pré-aprovado para você"
-        }
-      ]
-    },
     "steps": {
       "PRE_OFFER": {
         "type": "pre_offer",
@@ -44,6 +32,21 @@
         "title": "✨ Parabéns!",
         "description": "Seu produto UNEF foi contratado com sucesso!"
       }
+    }
+  },
+  "example_start_request": {
+    "journey_name": "unef",
+    "user_id": "user_123",
+    "initial_context": {
+      "product_name": "UNEF",
+      "limits": [
+        {
+          "type": "Crédito UNEF",
+          "amount": 5000.00,
+          "category": "Aprovado",
+          "description": "Limite de crédito pré-aprovado"
+        }
+      ]
     }
   }
 }

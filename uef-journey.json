@@ -2,24 +2,6 @@
   "journey": {
     "name": "uef",
     "version": "1.0.0",
-    "initial_context": {
-      "product_name": "UEF",
-      "approved_offer_at": "2026-02-04T16:00:00Z",
-      "limits": [
-        {
-          "type": "Limite Rotativo",
-          "amount": 3000.0,
-          "category": "Aprovado",
-          "description": "Crédito rotativo para uso livre"
-        },
-        {
-          "type": "Limite Parcelado",
-          "amount": 8000.0,
-          "category": "Aprovado",
-          "description": "Crédito para compras parceladas"
-        }
-      ]
-    },
     "steps": {
       "PRE_OFFER": {
         "type": "pre_offer",
@@ -50,6 +32,27 @@
         "title": "✨ Parabéns!",
         "description": "Seu produto UEF foi contratado com sucesso!"
       }
+    }
+  },
+  "example_start_request": {
+    "journey_name": "uef",
+    "user_id": "user_456",
+    "initial_context": {
+      "product_name": "UEF",
+      "limits": [
+        {
+          "type": "Limite Rotativo",
+          "amount": 3000.00,
+          "category": "Aprovado",
+          "description": "Crédito rotativo para uso livre"
+        },
+        {
+          "type": "Limite Parcelado",
+          "amount": 8000.00,
+          "category": "Aprovado",
+          "description": "Crédito para compras parceladas"
+        }
+      ]
     }
   }
 }

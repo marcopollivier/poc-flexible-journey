@@ -19,9 +19,11 @@ Fluxo: PRE_OFFER → OFFER → DUE_DATE → ADDRESS_CONFIRMATION → END
 
 **Características:**
 
-- 1 limite de crédito
+- 1 limite de crédito (fornecido dinamicamente pelo serviço externo)
 - Coleta de endereço para entrega do cartão físico
 - Não possui cadastro de PIX
+
+**Os limites devem ser enviados no `initial_context` ao chamar `/journey/start`**
 
 **Testes:**
 
@@ -37,9 +39,11 @@ Fluxo: PRE_OFFER → OFFER → DUE_DATE → PIX_KEY → END
 
 **Características:**
 
-- 2 limites de crédito (ex: cartão + empréstimo)
+- 2 limites de crédito (fornecidos dinamicamente pelo serviço externo)
 - Cadastro de chave PIX
 - Não coleta endereço
+
+**Os limites devem ser enviados no `initial_context` ao chamar `/journey/start`**
 
 **Testes:**
 
