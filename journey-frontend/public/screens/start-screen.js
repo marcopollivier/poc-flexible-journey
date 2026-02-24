@@ -17,8 +17,10 @@ class StartScreen {
           <div class="form-group">
             <label for="journey-select">🎯 Escolha uma jornada:</label>
             <select id="journey-select" class="form-control">
+              <option value="unef">💳 Produto UNEF (1 limite + endereço)</option>
+              <option value="uef">🏦 Produto UEF (2 limites + PIX)</option>
               <option value="simple_flow">📝 Fluxo Simples (Demo)</option>
-              <option value="credit_acquisition">💳 Aquisição de Crédito</option>
+              <option value="credit_acquisition">🔍 Aquisição de Crédito (Demo)</option>
             </select>
           </div>
 

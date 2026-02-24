@@ -11,7 +11,7 @@ Esta pasta contém todos os scripts SQL necessários para construir e inicializa
    - `user_journey_sessions`: Sessões ativas dos usuários
    - `journey_navigation_histories`: Histórico de navegação
 
-2. **002_insert_sample_journeys.sql** - Dados iniciais
+2. **002_insert_sample_journeys.sql** - Dados iniciais (demos)
    - Jornada `simple_flow` (fluxo básico de exemplo)
    - Jornada `credit_acquisition` (fluxo de solicitação de crédito)
 
@@ -19,6 +19,10 @@ Esta pasta contém todos os scripts SQL necessários para construir e inicializa
    - Limpeza completa das tabelas
    - Reindexação e otimização
    - Verificação do estado final
+
+4. **004_insert_product_journeys.sql** - Jornadas de produtos
+   - Jornada `unef` (1 limite + confirmação de endereço)
+   - Jornada `uef` (2 limites + cadastro de chave PIX)
 
 ### Scripts de Utilitário
 
@@ -33,6 +37,7 @@ Esta pasta contém todos os scripts SQL necessários para construir e inicializa
 psql -h localhost -p 5432 -U journey_user -d journey_db -f 001_create_tables.sql
 psql -h localhost -p 5432 -U journey_user -d journey_db -f 002_insert_sample_journeys.sql
 psql -h localhost -p 5432 -U journey_user -d journey_db -f 003_setup_database.sql
+psql -h localhost -p 5432 -U journey_user -d journey_db -f 004_insert_product_journeys.sql
 ```
 
 ### Execução Automática
@@ -51,15 +56,41 @@ export DB_PASSWORD=journey_pass
 
 ### Com Docker/Podman
 
+**✨ Execução Automática na Primeira Inicialização:**
+
+Quando você executa `docker compose up` pela primeira vez, o PostgreSQL automaticamente executa todos os arquivos `.sql` da pasta `migrations` em ordem alfabética através do volume `/docker-entrypoint-initdb.d`.
+
 ```bash
-# A partir do diretório journey-bff/
-make docker-up
+# Primeira vez - cria tudo automaticamente
+docker compose up -d
 
-# Aguardar PostgreSQL ficar pronto (5-10 segundos)
-sleep 10
+# As seguintes migrations são executadas automaticamente:
+# 001_create_tables.sql
+# 002_insert_sample_journeys.sql
+# 003_setup_database.sql
+# 004_insert_product_journeys.sql ✨ (jornadas UNEF e UEF)
+```
 
-# Executar migrations
-cd migrations && ./run_migrations.sh
+**🔄 Para Reconstruir do Zero:**
+
+```bash
+# Parar e remover volumes (apaga todos os dados)
+docker compose down -v
+
+# Subir novamente - migrations executam automaticamente
+docker compose up -d
+```
+
+**➕ Para Adicionar Jornadas em Banco Existente:**
+
+Se o banco já existe e você quer adicionar apenas as novas jornadas:
+
+```bash
+# Executar apenas a migration de produtos
+docker exec -i postgres-journey psql -U postgres -d journey_db < 004_insert_product_journeys.sql
+
+# OU usar o script helper
+../../scripts/insert-product-journeys.sh
 ```
 
 ## Configurações de Banco

@@ -1,0 +1,38 @@
+meta {
+  name: 04 - Select Due Date
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/journey/next
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "journey_id": "{{journey_id}}",
+    "session_id": "{{session_id}}",
+    "navigation": {
+      "from": "DUE_DATE",
+      "action": "next"
+    },
+    "payload": {
+      "due_date": 15,
+      "elastic_limit": false,
+      "auto_debit": true,
+      "blue_invoice": true
+    }
+  }
+}
+
+tests {
+  test("Status should be 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Current step should be PIX_KEY", function() {
+    expect(res.body.navigation.current).to.equal('PIX_KEY');
+  });
+}

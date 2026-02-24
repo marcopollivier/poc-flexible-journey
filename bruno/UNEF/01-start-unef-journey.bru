@@ -1,0 +1,36 @@
+meta {
+  name: 01 - Start UNEF Journey
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/journey/start
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "journey_name": "unef",
+    "user_id": "user_unef_123"
+  }
+}
+
+tests {
+  test("Status should be 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Should return session_id", function() {
+    expect(res.body.session_id).to.be.a('string');
+  });
+  
+  test("Current step should be PRE_OFFER", function() {
+    expect(res.body.navigation.current).to.equal('PRE_OFFER');
+  });
+  
+  // Save session_id and journey_id for next requests
+  bru.setVar("session_id", res.body.session_id);
+  bru.setVar("journey_id", res.body.journey_id);
+}

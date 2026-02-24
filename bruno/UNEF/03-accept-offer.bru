@@ -1,0 +1,35 @@
+meta {
+  name: 03 - Accept Offer
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/journey/next
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "journey_id": "{{journey_id}}",
+    "session_id": "{{session_id}}",
+    "navigation": {
+      "from": "OFFER",
+      "action": "next"
+    },
+    "payload": {
+      "offer_accepted": true
+    }
+  }
+}
+
+tests {
+  test("Status should be 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Current step should be DUE_DATE", function() {
+    expect(res.body.navigation.current).to.equal('DUE_DATE');
+  });
+}

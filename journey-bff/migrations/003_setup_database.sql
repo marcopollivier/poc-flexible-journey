@@ -1,17 +1,8 @@
 -- 003_setup_database.sql
--- Script para setup inicial completo da base de dados
--- Usado quando é necessário resetar ou inicializar o banco
+-- Script para otimização e verificação do banco de dados
+-- NÃO deleta dados - apenas otimiza e verifica
 
--- Limpar tabelas existentes (em ordem para respeitar foreign keys)
-DELETE FROM journey_navigation_histories;
-DELETE FROM user_journey_sessions;
-DELETE FROM journeys;
-
--- Resetar sequences se necessário
--- ALTER SEQUENCE IF EXISTS journeys_id_seq RESTART WITH 1;
-
--- Reindexar tabelas para otimização após limpeza
-REINDEX TABLE journeys;
+-- Reindexar tabelas para otimização
 REINDEX TABLE user_journey_sessions;
 REINDEX TABLE journey_navigation_histories;
 

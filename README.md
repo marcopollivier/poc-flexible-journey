@@ -110,18 +110,36 @@ git clone https://github.com/marcopollivier/poc-flexible-journey.git
 cd poc-flexible-journey
 
 # Execute todos os serviços
-docker-compose up -d
+docker compose up -d
 
 # Aguarde os serviços iniciarem (~30 segundos)
 # Verifique se estão rodando
-docker-compose ps
+docker compose ps
 ```
+
+**✨ Migrations Automáticas:**
+
+Na primeira execução, o PostgreSQL automaticamente:
+
+- ✅ Cria as tabelas necessárias
+- ✅ Insere jornadas de demonstração (simple_flow, credit_acquisition)
+- ✅ Insere jornadas de produtos (UNEF, UEF)
 
 **Serviços disponíveis:**
 
 - 🌐 **Frontend**: <http://localhost:3000>
 - 🚀 **BFF API**: <http://localhost:8080>
 - 🐘 **PostgreSQL**: localhost:5432
+
+**🔄 Para Reconstruir do Zero:**
+
+```bash
+# Remover volumes e dados
+docker compose down -v
+
+# Subir novamente (migrations executam automaticamente)
+docker compose up -d
+```
 
 ### 2️⃣ Execução Manual (Desenvolvimento)
 
@@ -199,15 +217,36 @@ poc-flexible-journey/
 
 ## 🧪 Testes e Validação
 
+### 🎯 Jornadas Disponíveis
+
+O sistema vem com 4 jornadas pré-configuradas:
+
+#### Jornadas de Produtos (Principal):
+
+1. **💳 UNEF** - Produto com 1 limite + confirmação de endereço
+   - Pre-oferta → Oferta → Vencimento → Endereço → Fim
+   - Recebe cartão físico
+
+2. **🏦 UEF** - Produto com 2 limites + cadastro PIX
+   - Pre-oferta → Oferta → Vencimento → Chave PIX → Fim
+   - Sem cartão físico
+
+#### Jornadas de Demonstração:
+
+3. **📝 Simple Flow** - Fluxo básico de exemplo
+4. **🔍 Credit Acquisition** - Análise de crédito
+
+📖 Documentação completa: [PRODUCT_JOURNEYS.md](PRODUCT_JOURNEYS.md)
+
 ### 1️⃣ Interface Web (Recomendado)
 
 Acesse <http://localhost:3000> para:
 
-- ✅ Simular jornadas mobile
-- ✅ Testar navegação frente/trás
-- ✅ Visualizar dados coletados
+- ✅ Testar jornadas UNEF e UEF
+- ✅ Simular navegação frente/trás
+- ✅ Visualizar dados coletados em tempo real
 - ✅ Debug de sessões
-- ✅ Cancelar e reiniciar jornadas
+- ✅ Validar fluxos completos
 
 ### 2️⃣ Bruno API Client
 

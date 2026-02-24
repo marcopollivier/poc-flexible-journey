@@ -1,0 +1,55 @@
+{
+  "journey": {
+    "name": "uef",
+    "version": "1.0.0",
+    "initial_context": {
+      "product_name": "UEF",
+      "approved_offer_at": "2026-02-04T16:00:00Z",
+      "limits": [
+        {
+          "type": "Limite Rotativo",
+          "amount": 3000.0,
+          "category": "Aprovado",
+          "description": "Crédito rotativo para uso livre"
+        },
+        {
+          "type": "Limite Parcelado",
+          "amount": 8000.0,
+          "category": "Aprovado",
+          "description": "Crédito para compras parceladas"
+        }
+      ]
+    },
+    "steps": {
+      "PRE_OFFER": {
+        "type": "pre_offer",
+        "title": "💳 Você tem uma oferta!",
+        "description": "Parabéns! Você foi pré-aprovado para o produto UEF",
+        "next": "OFFER"
+      },
+      "OFFER": {
+        "type": "offer",
+        "title": "💰 Sua Oferta UEF",
+        "description": "Confira os limites aprovados para você",
+        "next": "DUE_DATE"
+      },
+      "DUE_DATE": {
+        "type": "due_date",
+        "title": "📅 Escolha seu Vencimento",
+        "description": "Selecione o melhor dia de vencimento",
+        "next": "PIX_KEY"
+      },
+      "PIX_KEY": {
+        "type": "pix_key",
+        "title": "🔑 Cadastre sua Chave PIX",
+        "description": "Configure uma chave PIX para facilitar suas transações",
+        "next": "END"
+      },
+      "END": {
+        "type": "end",
+        "title": "✨ Parabéns!",
+        "description": "Seu produto UEF foi contratado com sucesso!"
+      }
+    }
+  }
+}
