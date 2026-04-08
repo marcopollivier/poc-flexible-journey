@@ -1,0 +1,2 @@
+# Load test results (can be very large)
+load-test/results/*.json
